@@ -1,0 +1,251 @@
+{% extends 'main/base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}Редактировать профиль — AnimeGick{% endblock %}
+
+{% block content %}
+<div class="edit-container">
+  <div class="avatar-preview">
+<img id="avatarPreview"
+     src="{% if user.profile.avatar %}
+            {{ user.profile.avatar.url }}?v={{ user.profile.avatar.size }}
+          {% else %}
+            {% static 'img/avatars/avatar1.png' %}
+          {% endif %}"
+     alt="Avatar">
+
+
+    <button type="button" class="avatar-btn" id="chooseAvatarBtn">📁 Выбрать аватар</button>
+  </div>
+
+  <h1>Редактировать профиль</h1>
+
+  <form method="POST" enctype="multipart/form-data" id="profileForm">
+    {% csrf_token %}
+    <div class="form-group">
+      {{ user_form.username.label_tag }}
+      {{ user_form.username }}
+    </div>
+
+    <!-- сюда JS запишет ИМЯ выбранного файла, например "1.png" -->
+    <input type="hidden" name="avatar_choice" id="avatarChoice">
+
+    <div class="form-group">
+      {{ profile_form.bio.label_tag }}
+      {{ profile_form.bio }}
+    </div>
+
+    <div class="form-group">
+      <label for="genres">Любимые жанры:</label>
+      <select name="fav_genres" id="genres">
+        <option value="Не выбрано" {% if not user.profile.fav_genres or user.profile.fav_genres == 'Не выбрано' %}selected{% endif %}>Не выбрано</option>
+        <option value="Сёнэн"   {% if user.profile.fav_genres == 'Сёнэн' %}selected{% endif %}>Сёнэн</option>
+        <option value="Сёдзё"   {% if user.profile.fav_genres == 'Сёдзё' %}selected{% endif %}>Сёдзё</option>
+        <option value="Фэнтези" {% if user.profile.fav_genres == 'Фэнтези' %}selected{% endif %}>Фэнтези</option>
+        <option value="Романтика" {% if user.profile.fav_genres == 'Романтика' %}selected{% endif %}>Романтика</option>
+        <option value="Комедия" {% if user.profile.fav_genres == 'Комедия' %}selected{% endif %}>Комедия</option>
+        <option value="Экшен"   {% if user.profile.fav_genres == 'Экшен' %}selected{% endif %}>Экшен</option>
+        <option value="Драма"   {% if user.profile.fav_genres == 'Драма' %}selected{% endif %}>Драма</option>
+        <option value="Исекай"  {% if user.profile.fav_genres == 'Исекай' %}selected{% endif %}>Исекай</option>
+      </select>
+    </div>
+
+    <button type="submit" class="save-btn">💾 Сохранить изменения</button>
+  </form>
+
+  <a href="{% url 'profile' %}" class="back-link">← Назад в профиль</a>
+</div>
+
+<!-- Модальное окно выбора аватара -->
+<div id="avatarModal" class="modal">
+  <div class="modal-content">
+    <h2>Выберите аватар</h2>
+<div class="avatar-grid">
+  <img src="{% static 'img/avatars/avatar1.png' %}" data-file="avatar1.png" class="avatar-option">
+  <img src="{% static 'img/avatars/avatar2.png' %}" data-file="avatar2.png" class="avatar-option">
+  <img src="{% static 'img/avatars/avatar3.png' %}" data-file="avatar3.png" class="avatar-option">
+  <img src="{% static 'img/avatars/avatar4.png' %}" data-file="avatar4.png" class="avatar-option">
+  <img src="{% static 'img/avatars/avatar5.png' %}" data-file="avatar5.png" class="avatar-option">
+  <img src="{% static 'img/avatars/avatar6.png' %}" data-file="avatar6.png" class="avatar-option">
+  <img src="{% static 'img/avatars/1.png' %}"       data-file="1.png"       class="avatar-option">
+  <img src="{% static 'img/avatars/7.png' %}"       data-file="7.png"       class="avatar-option">
+</div>
+
+    <button id="closeModal" class="close-btn">Закрыть</button>
+  </div>
+</div>
+
+<style>
+  body {
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.6)),
+      url("{% static 'img/7.png' %}") center/cover no-repeat fixed;
+  }
+
+  .edit-container {
+    max-width: 600px;
+    margin: 140px auto 60px;
+    background: rgba(30,30,30,0.75);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    padding: 40px 50px;
+    text-align: center;
+    backdrop-filter: blur(8px);
+  }
+
+  .avatar-preview {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 25px;
+    border: 3px solid #ff4500;
+    box-shadow: 0 0 25px rgba(255,69,0,0.6);
+  }
+
+  .avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.3s;
+  }
+
+  .avatar-btn {
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ff4500, #ff8000);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255,69,0,0.5);
+  }
+
+  .form-group { margin-bottom: 20px; text-align: left; }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .save-btn {
+    background: linear-gradient(90deg, #e50914, #ff8000);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 14px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-content {
+    background: rgba(20,20,20,0.9);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 700px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255,100,0,0.4);
+  }
+
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .avatar-option {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 2px solid transparent;
+  }
+
+  .avatar-option:hover {
+    transform: scale(1.1);
+    border-color: #ff6600;
+  }
+
+  .avatar-option.selected {
+    border-color: #ff3300;
+    box-shadow: 0 0 15px rgba(255,69,0,0.8);
+  }
+
+  .close-btn {
+    margin-top: 25px;
+    background: linear-gradient(90deg, #ff4500, #ff8000);
+    border: none;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #ff6600;
+    opacity: 0.8;
+  }
+</style>
+
+<script>
+  const chooseAvatarBtn = document.getElementById('chooseAvatarBtn');
+  const avatarModal = document.getElementById('avatarModal');
+  const closeModal = document.getElementById('closeModal');
+  const avatarPreview = document.getElementById('avatarPreview');
+  const avatarOptions = document.querySelectorAll('.avatar-option');
+  const avatarChoice = document.getElementById('avatarChoice');
+
+  chooseAvatarBtn.addEventListener('click', () => {
+    avatarModal.style.display = 'flex';
+  });
+
+  closeModal.addEventListener('click', () => {
+    avatarModal.style.display = 'none';
+  });
+
+  avatarOptions.forEach(option => {
+    option.addEventListener('click', () => {
+      avatarOptions.forEach(o => o.classList.remove('selected'));
+      option.classList.add('selected');
+
+      // обновляем превью
+      avatarPreview.src = option.src;
+
+      // В hidden-поле сохраняем ТОЛЬКО имя файла, например "1.png"
+      avatarChoice.value = option.dataset.file;
+
+      avatarModal.style.display = 'none';
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block title %}Каталог аниме — AnimeGick{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: 
+      linear-gradient(180deg, rgba(0,0,0,0.3), rgba(0,0,0,0.6)),
+      url("{% static 'img/anime_bg.png' %}") center/cover fixed no-repeat;
+    background-attachment: fixed;
+  }
+
+  .catalog-container {
+    max-width: 1300px;
+    margin: 130px auto 60px;
+    padding: 50px;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 0 40px rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+  }
+
+  .catalog-title {
+    font-size: 38px;
+    text-align: center;
+    margin-bottom: 45px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff0044, #ff9a00);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 25px rgba(255, 120, 0, 0.7);
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 30px;
+  }
+
+  .anime-card {
+    background: rgba(255,255,255,0.07);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 0 20px rgba(255, 100, 0, 0.1);
+    transition: all 0.35s ease;
+    position: relative;
+  }
+
+  .anime-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(255, 100, 0, 0.3);
+    border-color: rgba(255, 140, 0, 0.5);
+  }
+
+  .anime-card img {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .anime-card .info {
+    padding: 16px;
+    text-align: center;
+    background: rgba(0,0,0,0.5);
+  }
+
+  .anime-card .info h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 6px;
+    text-shadow: 0 0 10px rgba(255, 120, 0, 0.7);
+  }
+
+  .anime-card .info p {
+    font-size: 13px;
+    opacity: 0.85;
+    color: #ffb380;
+  }
+
+  @media (max-width: 768px) {
+    .catalog-container { padding: 25px; }
+    .catalog-title { font-size: 30px; }
+    .anime-card img { height: 240px; }
+  }
+</style>
+
+<div class="catalog-container">
+  <h1 class="catalog-title">Каталог аниме</h1>
+
+  <div class="anime-grid">
+    {% for anime in animes %}
+      <a href="{% url 'anime_detail' anime.pk %}" class="anime-card">
+        {% if anime.cover %}
+          <img src="{{ anime.cover.url }}" alt="{{ anime.title }}">
+        {% else %}
+          <img src="{% static 'img/anime1.jpg' %}" alt="{{ anime.title }}">
+        {% endif %}
+        <div class="info">
+          <h3>{{ anime.title }}</h3>
+          <p>{{ anime.description|truncatewords:10 }}</p>
+        </div>
+      </a>
+    {% empty %}
+      <p style="text-align:center; opacity:0.8;">Аниме пока нет.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'main/base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}Вход в аккаунт — AnimeGick{% endblock %}
+
+{% block content %}
+<section class="login-page">
+  <div class="login-container">
+    <h1>Вход в аккаунт</h1>
+    <p class="subtitle">Добро пожаловать обратно в <span>AnimeGick 🎬</span></p>
+
+    <form method="POST" class="login-form">
+      {% csrf_token %}
+      <input type="text" name="username" placeholder="Имя пользователя" required>
+      <input type="password" name="password" placeholder="Пароль" required>
+
+      <button type="submit" class="login-btn">Войти</button>
+    </form>
+
+    <p class="register-link">Нет аккаунта? <a href="{% url 'register' %}">Создать</a></p>
+  </div>
+</section>
+
+<style>
+/* === BACKGROUND === */
+.login-page {
+  min-height: 100vh;
+  background: 
+    linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.85)),
+    url("{% static 'img/anime_bg.png' %}") center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+}
+
+/* === LOGIN BOX === */
+.login-container {
+  background: rgba(20, 20, 20, 0.75);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 40px 50px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(255, 0, 68, 0.3);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 1.2s ease-out;
+}
+
+.login-container h1 {
+  font-size: 32px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #ff0044, #ff6600);
+  -webkit-background-clip: text;
+  color: transparent;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 15px;
+  opacity: 0.9;
+  margin-bottom: 30px;
+  color: #ddd;
+}
+
+.subtitle span {
+  background: linear-gradient(90deg, #ff0044, #ff6600);
+  -webkit-background-clip: text;
+  color: transparent;
+  font-weight: 600;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login-form input {
+  padding: 12px 14px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.login-form input:focus {
+  outline: none;
+  background: rgba(255,255,255,0.15);
+  box-shadow: 0 0 12px rgba(255, 0, 68, 0.6);
+}
+
+.login-btn {
+  background: linear-gradient(90deg, #ff0044, #ff6600);
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 600;
+  font-size: 16px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 5px;
+}
+
+.login-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 25px rgba(255, 80, 0, 0.6);
+}
+
+.register-link {
+  margin-top: 25px;
+  font-size: 14px;
+  color: #aaa;
+}
+
+.register-link a {
+  color: #ff6600;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
+
+/* === ANIMATION === */
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+@media (max-width: 480px) {
+  .login-container {padding: 30px 25px;}
+  .login-container h1 {font-size: 26px;}
+}
+</style>
+{% endblock %}

@@ -1,0 +1,229 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}Профиль — AnimeGick{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <div class="profile-top">
+    <div class="avatar">
+      <img src="{{ user.profile.avatar.url }}" alt="Avatar">
+      <button class="avatar-change-btn">📁 Выбрать аватар</button>
+    </div>
+
+    <div class="profile-info">
+      <h1>{{ user.username }}</h1>
+      <p>{{ user.profile.bio }}</p>
+      <button class="edit-btn" onclick="window.location.href='{% url 'edit_profile' %}'">
+        ✏️ Редактировать профиль
+      </button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><h2>124</h2><p>Просмотрено</p></div>
+    <div class="stat"><h2>32</h2><p>В избранном</p></div>
+    <div class="stat"><h2>7</h2><p>Любимых жанров</p></div>
+  </div>
+
+  <div class="favorites">
+    <h2>Избранные тайтлы</h2>
+    <div class="anime-grid">
+      <div class="card">
+        <img src="{% static 'img/anime1.jpg' %}" alt="Anime 1">
+        <div class="title">Demon Slayer</div>
+      </div>
+      <div class="card">
+        <img src="{% static 'img/anime2.jpg' %}" alt="Anime 2">
+        <div class="title">Attack on Titan</div>
+      </div>
+      <div class="card">
+        <img src="{% static 'img/anime3.jpg' %}" alt="Anime 3">
+        <div class="title">Naruto</div>
+      </div>
+      <div class="card">
+        <img src="{% static 'img/anime5.jpg' %}" alt="Anime 5">
+        <div class="title">One Piece</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    background: linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.75)),
+      url("{% static 'img/anime_bg.png' %}") center/cover no-repeat fixed;
+  }
+
+  .profile-container {
+    max-width: 900px;
+    margin: 140px auto 60px;
+    background: rgba(25,25,25,0.75);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    padding: 40px;
+    backdrop-filter: blur(6px);
+    animation: fadeIn 1s ease-out;
+  }
+
+  .profile-top {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+
+  .avatar {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #ff4500;
+    box-shadow: 0 0 25px rgba(255,69,0,0.5);
+  }
+
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .avatar-change-btn {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ff4500, #ff8000);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255,120,0,0.5);
+    transition: 0.3s;
+  }
+
+  .avatar-change-btn:hover {
+    transform: translateX(-50%) scale(1.05);
+    box-shadow: 0 0 20px rgba(255,140,0,0.8);
+  }
+
+  .profile-info h1 {
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  .profile-info p {
+    opacity: 0.9;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  .edit-btn {
+    background: linear-gradient(90deg, #e50914, #ff8000);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 8px;
+    margin-top: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 15px rgba(229, 9, 20, 0.4);
+  }
+
+  .edit-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(229, 9, 20, 0.8);
+  }
+
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    margin: 40px 0;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 20px 30px;
+    min-width: 160px;
+    transition: transform 0.3s ease;
+  }
+
+  .stat:hover { transform: translateY(-5px); }
+
+  .stat h2 {
+    font-size: 24px;
+    color: #ff6600;
+  }
+
+  .stat p {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+
+  .favorites {
+    margin-top: 50px;
+  }
+
+  .favorites h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .card:hover { transform: scale(1.06); }
+
+  .card img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  .card .title {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.8), transparent);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<script>
+  // 🔥 Заготовка: тут можно сделать, чтобы при нажатии показывались варианты фото
+  document.querySelector('.avatar-change-btn').addEventListener('click', () => {
+    alert('💡 Здесь будет выбор аватара. Добавь свои картинки позже!');
+  });
+</script>
+{% endblock %}

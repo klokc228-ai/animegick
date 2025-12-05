@@ -1,0 +1,286 @@
+{% extends 'main/base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}О проекте — AnimeGick{% endblock %}
+
+{% block content %}
+<div class="about-wrapper">
+
+  <!-- ГЛАВНЫЙ БЛОК -->
+  <section class="about-hero">
+    <div class="about-hero-text">
+      <h1>AnimeGick — место, где живёт любовь к аниме</h1>
+      <p>
+        Этот сайт создан для тех, кто любит аниме и хочет иметь собственный уютный уголок, 
+        где можно собирать любимые тайтлы, писать отзывы, следить за новыми релизами и просто наслаждаться атмосферой.
+      </p>
+      <div class="about-hero-tags">
+        <span>💫 Твоя аниме-библиотека</span>
+        <span>🌸 От фанатов для фанатов</span>
+        <span>🔥 Бесплатно и навсегда</span>
+      </div>
+    </div>
+
+    <div class="about-hero-card">
+      <h3>Что делает AnimeGick особенным</h3>
+      <ul>
+        <li>Приятный, тёплый дизайн с духом аниме.</li>
+        <li>Личные профили с аватарками и описанием.</li>
+        <li>Удобное управление избранными тайтлами.</li>
+        <li>Полная свобода — без рекламы и ограничений.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ФУНКЦИИ -->
+  <section class="about-features">
+    <h2>Возможности сайта</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <h3>👤 Профиль пользователя</h3>
+        <p>Загружай аватар, заполняй описание, указывай любимые жанры и следи за своими обновлениями.</p>
+      </div>
+      <div class="feature-card">
+        <h3>💖 Избранное</h3>
+        <p>Добавляй любимые тайтлы в коллекцию и возвращайся к ним, когда захочешь.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🔎 Удобный поиск</h3>
+        <p>Находи интересующие аниме по названию, жанрам и рекомендациям других пользователей.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🗨️ Отзывы и обсуждения</h3>
+        <p>Делись впечатлениями и находи единомышленников среди других фанатов.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- МИССИЯ -->
+  <section class="about-mission">
+    <h2>Наша цель</h2>
+    <p>
+      AnimeGick создан, чтобы объединить всех, кто любит аниме.  
+      Здесь нет токсичности, рекламы или гонки — только искренняя атмосфера фэндома и уютное общение.
+    </p>
+    <p>
+      Мы хотим, чтобы каждый чувствовал себя как дома, открывая новую серию любимого тайтла или находя новый шедевр по совету друзей.
+    </p>
+  </section>
+
+  <!-- ПЛАНЫ -->
+  <section class="about-roadmap">
+    <h2>Что будет дальше</h2>
+    <div class="roadmap-list">
+      <div class="roadmap-item">
+        <span class="tag tag-soon">скоро</span>
+        <h3>Расширенные профили</h3>
+        <p>Добавление достижений, статистики и персональных баннеров.</p>
+      </div>
+      <div class="roadmap-item">
+        <span class="tag tag-soon">в разработке</span>
+        <h3>Каталог аниме</h3>
+        <p>Список тайтлов с возможностью добавления в коллекции и оставления отзывов.</p>
+      </div>
+      <div class="roadmap-item">
+        <span class="tag tag-idea">в планах</span>
+        <h3>Сообщество</h3>
+        <p>Посты, обсуждения и дружеские связи между участниками AnimeGick.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- КОНТАКТ -->
+  <section class="about-cta">
+    <h2>Присоединяйся к AnimeGick 💫</h2>
+    <p>
+      Создай свой профиль, добавь любимые тайтлы и стань частью дружной семьи анимешников.
+    </p>
+    <p class="about-cta-small">
+      Если хочешь поддержать проект или предложить идею — напиши нам через форму обратной связи (скоро появится на сайте).
+    </p>
+  </section>
+</div>
+
+<style>
+  body {
+    background: 
+      linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.9)),
+      url("{% static 'img/anime_bg.png' %}") center/cover no-repeat fixed;
+    color: #fff;
+  }
+
+  .about-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+  }
+
+  /* HERO */
+  .about-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+    gap: 30px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(20,20,20,0.8);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    margin-bottom: 40px;
+  }
+
+  .about-hero-text h1 {
+    font-size: 30px;
+    margin-bottom: 15px;
+    background: linear-gradient(90deg, #ff6600, #ffcc00);
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .about-hero-text p {
+    opacity: 0.9;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  .about-hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .about-hero-tags span {
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .about-hero-card {
+    background: rgba(10,10,15,0.9);
+    border-radius: 18px;
+    padding: 20px 22px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .about-hero-card h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 18px;
+  }
+
+  .about-hero-card ul {
+    padding-left: 18px;
+    margin: 0;
+    opacity: 0.9;
+  }
+
+  .about-hero-card li {
+    margin-bottom: 6px;
+  }
+
+  /* FEATURES */
+  .about-features {
+    margin-top: 40px;
+  }
+
+  .about-features h2,
+  .about-mission h2,
+  .about-roadmap h2,
+  .about-cta h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+    background: linear-gradient(90deg, #ff6600, #ffcc00);
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .feature-card {
+    background: rgba(20,20,28,0.85);
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+  }
+
+  .feature-card h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+
+  .feature-card p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 14px;
+  }
+
+  /* ROADMAP */
+  .roadmap-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .roadmap-item {
+    background: rgba(18,18,26,0.95);
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-soon {
+    background: rgba(255, 153, 51, 0.18);
+    border: 1px solid rgba(255, 153, 51, 0.8);
+    color: #ffb45c;
+  }
+
+  .tag-idea {
+    background: rgba(137, 196, 244, 0.12);
+    border: 1px solid rgba(137, 196, 244, 0.8);
+    color: #a5d8ff;
+  }
+
+  /* CTA */
+  .about-cta {
+    margin-top: 50px;
+    padding: 24px 26px;
+    border-radius: 18px;
+    background: radial-gradient(circle at top left, rgba(255, 120, 0, 0.22), rgba(10,10,18,0.95));
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+
+  .about-cta p {
+    margin: 6px 0;
+    opacity: 0.95;
+    max-width: 780px;
+  }
+
+  .about-cta-small {
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 900px) {
+    .about-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}

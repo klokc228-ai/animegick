@@ -1,0 +1,329 @@
+{% load static %}
+{% load i18n %}
+
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AnimeGick{% endblock %}</title>
+
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+
+  <style>
+    /* ---------- ОСНОВЫ ---------- */
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0a0a12;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      z-index: 1000;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    header.scrolled {
+      background: rgba(0,0,0,0.95);
+      box-shadow: 0 4px 20px rgba(255, 0, 68, 0.3);
+    }
+
+    /* ---------- LOGO ---------- */
+    .logo {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ff0044, #ff6600);
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: glowPulse 2s infinite alternate;
+      text-decoration: none;
+    }
+
+    @keyframes glowPulse {
+      from {text-shadow: 0 0 8px rgba(255, 0, 68, 0.5);}
+      to {text-shadow: 0 0 14px rgba(255, 0, 68, 0.9);}
+    }
+
+    /* ---------- НАВИГАЦИЯ ---------- */
+    nav {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    nav a {
+      color: #ddd;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.3s;
+      font-size: 16px;
+    }
+
+    nav a:hover { color: #ff6600; }
+
+    /* ---------- ПРОФИЛЬ И ЯЗЫК ---------- */
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    .lang-select {
+      background: rgba(30,30,30,0.8);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ff4500;
+      box-shadow: 0 0 10px rgba(255,69,0,0.6);
+      transition: 0.3s;
+    }
+
+    .nav-avatar:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(255,69,0,0.9);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .username { font-size: 14px; font-weight: 600; }
+
+    .profile-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 54px;
+      background: rgba(25,25,25,0.95);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 170px;
+      border: 1px solid rgba(255,255,255,0.12);
+      animation: fadeIn .25s;
+      z-index: 2000;
+    }
+
+    .profile-dropdown a {
+      padding: 12px 16px;
+      display: block;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    .profile-dropdown a:hover {
+      background: rgba(255,100,0,0.25);
+    }
+
+    @keyframes fadeIn {
+      from {opacity:0; transform: translateY(-10px);}
+      to   {opacity:1; transform: translateY(0);}
+    }
+
+    /* ---------- BURGER MENU (Мобильный) ---------- */
+    .burger {
+      display: none;
+      width: 32px;
+      height: 24px;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .burger div {
+      height: 4px;
+      background: #fff;
+      border-radius: 3px;
+      transition: 0.3s;
+    }
+
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      background: rgba(10,10,15,0.97);
+      position: fixed;
+      top: 70px;
+      left: 0;
+      width: 100%;
+      padding: 20px 30px;
+      z-index: 1500;
+      gap: 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .mobile-nav a {
+      font-size: 18px;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 0;
+    }
+
+    /* ---------- КОНТЕНТ ---------- */
+    .main-content {
+      margin-top: 115px;
+      padding: 25px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      background: rgba(10,10,15,0.8);
+    }
+
+    /* ---------- АДАПТИВ ---------- */
+    @media (max-width: 900px) {
+      nav { display: none; }
+      .burger { display: flex; }
+      .username { display: none; }
+    }
+
+    @media (max-width: 500px) {
+      .nav-avatar { width: 34px; height: 34px; }
+      header { padding: 12px 18px; }
+      .logo { font-size: 22px; }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <header id="navbar">
+
+    <a href="{% url 'home' %}" class="logo">AnimeGick</a>
+
+    <!-- ПК навигация -->
+    <nav>
+      <a href="{% url 'home' %}">{% trans "Главная" %}</a>
+      <a href="{% url 'catalog' %}">{% trans "Каталог аниме" %}</a>
+      <a href="#">{% trans "Форум" %}</a>
+      <a href="{% url 'about' %}">{% trans "О проекте" %}</a>
+    </nav>
+
+    <!-- Мобильная кнопка -->
+    <div class="burger" id="burgerBtn">
+      <div></div><div></div><div></div>
+    </div>
+
+    <!-- PC / Mobile функционал справа -->
+    <div class="top-right">
+
+      <!-- Переключатель языка -->
+      <form action="{% url 'set_language' %}" method="post">
+        {% csrf_token %}
+        {% get_current_language as LANGUAGE_CODE %}
+        <select name="language" onchange="this.form.submit()" class="lang-select">
+          <option value="ru" {% if LANGUAGE_CODE == 'ru' %}selected{% endif %}>Русский</option>
+          <option value="uk" {% if LANGUAGE_CODE == 'uk' %}selected{% endif %}>Українська</option>
+          <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+        </select>
+      </form>
+
+      {% if user.is_authenticated %}
+      <div class="user-info" id="userMenu">
+        <img src="{{ user.profile.avatar.url }}" class="nav-avatar">
+        <span class="username">{{ user.username }}</span>
+
+        <div class="profile-dropdown" id="dropdownMenu">
+          <a href="{% url 'profile' %}">👤 {% trans "Мой профиль" %}</a>
+          <a href="{% url 'edit_profile' %}">⚙️ {% trans "Редактировать" %}</a>
+          <a href="{% url 'logout' %}">🚪 {% trans "Выйти" %}</a>
+        </div>
+      </div>
+      {% else %}
+      <a href="{% url 'login' %}" class="profile-icon">
+<img src="{{ user.profile.avatar.url }}?v={{ user.profile.avatar.size }}" class="nav-avatar">
+      </a>
+      {% endif %}
+
+    </div>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="{% url 'home' %}">{% trans "Главная" %}</a>
+    <a href="{% url 'catalog' %}">{% trans "Каталог аниме" %}</a>
+    <a href="#">{% trans "Форум" %}</a>
+    <a href="{% url 'about' %}">{% trans "О проекте" %}</a>
+  </div>
+
+  <div class="main-content">
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer>
+    <p>© 2025 AnimeGick. {% trans "Все права защищены." %}</p>
+  </footer>
+
+  <script>
+    /* --- Header scroll effect --- */
+    const header = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    /* --- Profile dropdown --- */
+    const userMenu = document.getElementById("userMenu");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    if (userMenu) {
+      userMenu.addEventListener("click", () => {
+        dropdownMenu.style.display = dropdownMenu.style.display === "block" ? "none" : "block";
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!userMenu.contains(e.target)) dropdownMenu.style.display = "none";
+      });
+    }
+
+    /* --- Mobile burger menu --- */
+    const burgerBtn = document.getElementById("burgerBtn");
+    const mobileNav = document.getElementById("mobileNav");
+
+    burgerBtn.addEventListener("click", () => {
+      mobileNav.style.display = mobileNav.style.display === "flex" ? "none" : "flex";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!burgerBtn.contains(e.target) && !mobileNav.contains(e.target)) {
+        mobileNav.style.display = "none";
+      }
+    });
+  </script>
+
+</body>
+</html>
