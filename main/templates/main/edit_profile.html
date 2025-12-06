@@ -7,16 +7,17 @@
 {% block content %}
 <div class="edit-container">
   <div class="avatar-preview">
-<img id="avatarPreview"
-     src="{% if user.profile.avatar %}
-            {{ user.profile.avatar.url }}?v={{ user.profile.avatar.size }}
-          {% else %}
-            {% static 'img/avatars/avatar1.png' %}
-          {% endif %}"
-     alt="Avatar">
+    <img id="avatarPreview"
+         src="{% if user.profile.avatar_preset %}
+                {% static 'img/avatars/'|add:user.profile.avatar_preset %}
+              {% elif user.profile.avatar and user.profile.avatar.url %}
+                {{ user.profile.avatar.url }}
+              {% else %}
+                {% static 'img/avatars/default.png' %}
+              {% endif %}"
+         alt="Avatar">
 
-
-    <button type="button" class="avatar-btn" id="chooseAvatarBtn">📁 Выбрать аватар</button>
+    <button type="button" class="avatar-btn" id="chooseAvatarBtn">Выбрать аватар</button>
   </div>
 
   <h1>Редактировать профиль</h1>
@@ -28,9 +29,8 @@
       {{ user_form.username }}
     </div>
 
-    <!-- сюда JS запишет ИМЯ выбранного файла, например "1.png" -->
-    <input type="hidden" name="avatar_choice" id="avatarChoice">
-
+    <!-- Сюда JS запишет имя выбранного файла из галереи, например "1.png" -->
+<input type="hidden" name="avatar_choice" id="avatarChoice" value="{{ user.profile.avatar_preset|default:'' }}">
     <div class="form-group">
       {{ profile_form.bio.label_tag }}
       {{ profile_form.bio }}
@@ -51,7 +51,7 @@
       </select>
     </div>
 
-    <button type="submit" class="save-btn">💾 Сохранить изменения</button>
+    <button type="submit" class="save-btn">Сохранить изменения</button>
   </form>
 
   <a href="{% url 'profile' %}" class="back-link">← Назад в профиль</a>
@@ -61,17 +61,16 @@
 <div id="avatarModal" class="modal">
   <div class="modal-content">
     <h2>Выберите аватар</h2>
-<div class="avatar-grid">
-  <img src="{% static 'img/avatars/avatar1.png' %}" data-file="avatar1.png" class="avatar-option">
-  <img src="{% static 'img/avatars/avatar2.png' %}" data-file="avatar2.png" class="avatar-option">
-  <img src="{% static 'img/avatars/avatar3.png' %}" data-file="avatar3.png" class="avatar-option">
-  <img src="{% static 'img/avatars/avatar4.png' %}" data-file="avatar4.png" class="avatar-option">
-  <img src="{% static 'img/avatars/avatar5.png' %}" data-file="avatar5.png" class="avatar-option">
-  <img src="{% static 'img/avatars/avatar6.png' %}" data-file="avatar6.png" class="avatar-option">
-  <img src="{% static 'img/avatars/1.png' %}"       data-file="1.png"       class="avatar-option">
-  <img src="{% static 'img/avatars/7.png' %}"       data-file="7.png"       class="avatar-option">
-</div>
-
+    <div class="avatar-grid">
+      <img src="{% static 'img/avatars/avatar1.png' %}" data-file="avatar1.png" class="avatar-option">
+      <img src="{% static 'img/avatars/avatar2.png' %}" data-file="avatar2.png" class="avatar-option">
+      <img src="{% static 'img/avatars/avatar3.png' %}" data-file="avatar3.png" class="avatar-option">
+      <img src="{% static 'img/avatars/avatar4.png' %}" data-file="avatar4.png" class="avatar-option">
+      <img src="{% static 'img/avatars/avatar5.png' %}" data-file="avatar5.png" class="avatar-option">
+      <img src="{% static 'img/avatars/avatar6.png' %}" data-file="avatar6.png" class="avatar-option">
+      <img src="{% static 'img/avatars/1.png' %}"       data-file="1.png"       class="avatar-option">
+      <img src="{% static 'img/avatars/7.png' %}"       data-file="7.png"       class="avatar-option">
+    </div>
     <button id="closeModal" class="close-btn">Закрыть</button>
   </div>
 </div>
@@ -218,33 +217,57 @@
 </style>
 
 <script>
-  const chooseAvatarBtn = document.getElementById('chooseAvatarBtn');
-  const avatarModal = document.getElementById('avatarModal');
-  const closeModal = document.getElementById('closeModal');
-  const avatarPreview = document.getElementById('avatarPreview');
-  const avatarOptions = document.querySelectorAll('.avatar-option');
-  const avatarChoice = document.getElementById('avatarChoice');
+  document.addEventListener('DOMContentLoaded', function () {
+    const chooseAvatarBtn = document.getElementById('chooseAvatarBtn');
+    const avatarModal = document.getElementById('avatarModal');
+    const closeModal = document.getElementById('closeModal');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const avatarOptions = document.querySelectorAll('.avatar-option');
+    const avatarChoice = document.getElementById('avatarChoice');
 
-  chooseAvatarBtn.addEventListener('click', () => {
-    avatarModal.style.display = 'flex';
-  });
+    // Текущий выбранный пресет (если есть)
+    const currentPreset = "{{ user.profile.avatar_preset|default:'' }}".trim();
 
-  closeModal.addEventListener('click', () => {
-    avatarModal.style.display = 'none';
-  });
+    // Подсвечиваем текущий аватар при открытии страницы
+    if (currentPreset) {
+      avatarOptions.forEach(option => {
+        if (option.dataset.file === currentPreset) {
+          option.classList.add('selected');
+        }
+      });
+    }
 
-  avatarOptions.forEach(option => {
-    option.addEventListener('click', () => {
-      avatarOptions.forEach(o => o.classList.remove('selected'));
-      option.classList.add('selected');
+    chooseAvatarBtn.addEventListener('click', () => {
+      avatarModal.style.display = 'flex';
+    });
 
-      // обновляем превью
-      avatarPreview.src = option.src;
-
-      // В hidden-поле сохраняем ТОЛЬКО имя файла, например "1.png"
-      avatarChoice.value = option.dataset.file;
-
+    closeModal.addEventListener('click', () => {
       avatarModal.style.display = 'none';
+    });
+
+    // Закрытие по клику вне модалки
+    avatarModal.addEventListener('click', (e) => {
+      if (e.target === avatarModal) {
+        avatarModal.style.display = 'none';
+      }
+    });
+
+    avatarOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        // Снимаем выделение со всех
+        avatarOptions.forEach(o => o.classList.remove('selected'));
+        // Выделяем текущий
+        option.classList.add('selected');
+
+        // Обновляем превью
+        avatarPreview.src = option.src;
+
+        // Записываем имя файла в hidden input
+        avatarChoice.value = option.dataset.file;
+
+        // Закрываем модалку
+        avatarModal.style.display = 'none';
+      });
     });
   });
 </script>

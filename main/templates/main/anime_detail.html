@@ -6,6 +6,78 @@
 {% block content %}
 
 <style>
+  .hero {
+    position: relative;
+    height: 100vh;
+    background: 
+      linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.55)),
+      url("{% static 'img/anime_bg.png' %}") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .hero-content {
+    max-width: 700px;
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  }
+
+  .hero h1 {
+    font-size: 56px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .hero p {
+    font-size: 18px;
+    opacity: 0.9;
+    margin-bottom: 30px;
+  }
+
+  .hero-search {
+    display: flex;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+    box-shadow: 0 0 20px rgba(255, 0, 68, 0.4);
+  }
+
+  .hero-search input {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+  }
+
+  .hero-search button {
+    background: #e50914;
+    border: none;
+    color: #fff;
+    padding: 0 18px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.3s ease;
+  }
+
+  .hero-search button:hover {
+    background: #ff3d00;
+  }
+
+
+
   body {
     background: linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.95)),
                 url("{% static 'img/anime_bg.png' %}") center/cover fixed no-repeat;
@@ -34,6 +106,7 @@
     text-align: center;
     color: #bbb;
     margin-bottom: 25px;
+    font-size: 16px;
   }
 
   .player-frame {
@@ -42,65 +115,106 @@
     border-radius: 14px;
     border: none;
     box-shadow: 0 0 35px rgba(255,80,0,0.5);
+    margin-bottom: 30px;
   }
 
-  .series-nav { text-align: center; margin: 25px 0; }
+  .series-nav { 
+    text-align: center; 
+    margin: 25px 0; 
+  }
   .series-nav button {
-    background: #ff4500; color: #fff;
-    border: none; padding: 10px 18px;
-    margin: 0 8px; border-radius: 8px;
-    cursor: pointer; transition: 0.3s;
+    background: #ff4500; 
+    color: #fff;
+    border: none; 
+    padding: 10px 18px;
+    margin: 0 8px; 
+    border-radius: 8px;
+    cursor: pointer; 
+    transition: 0.3s;
+    font-weight: 600;
   }
 
   .series-nav button:hover {
     background: #ff6600;
     box-shadow: 0 0 15px rgba(255,100,0,0.6);
+    transform: translateY(-2px);
   }
 
   .description {
     margin-top: 35px;
     font-size: 17px;
     color: #ddd;
-    line-height: 1.6;
+    line-height: 1.7;
+    text-align: justify;
   }
 
-  /* ---------- COMMENTS ---------- */
-
+  /* ---------- КОММЕНТАРИИ ---------- */
   .comments-title {
-    margin-top: 50px;
-    font-size: 26px;
+    margin-top: 60px;
+    margin-bottom: 25px;
+    font-size: 28px;
     font-weight: 800;
     background: linear-gradient(90deg, #ff6600, #ff0044);
     -webkit-background-clip: text;
     color: transparent;
-    margin-bottom: 20px;
+    text-align: center;
   }
 
   .comment {
     display: flex;
-    gap: 12px;
-    padding: 15px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 12px;
-    margin-bottom: 15px;
+    gap: 16px;
+    padding: 18px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s ease;
+  }
+
+  .comment:hover {
+    background: rgba(255,102,0,0.08);
+    border-color: #ff6600;
+    transform: translateY(-3px);
   }
 
   .comment-avatar {
-    width: 55px; height: 55px; border-radius: 50%;
-    border: 2px solid #ff4500;
+    width: 56px; 
+    height: 56px; 
+    border-radius: 50%;
     object-fit: cover;
+    border: 3px solid #ff4500;
+    box-shadow: 0 0 15px rgba(255,69,0,0.5);
+    transition: all 0.3s ease;
+    cursor: pointer;
   }
 
-  .comment-body { flex: 1; }
+  .comment-avatar:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 25px rgba(255,100,0,0.8);
+  }
 
-  .comment-body b {
-    font-size: 16px;
+  .comment-body { 
+    flex: 1; 
+  }
+
+  .username-link {
     color: #ff8844;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 17px;
+    transition: color 0.3s;
+  }
+
+  .username-link:hover {
+    color: #ff6600;
+    text-decoration: underline;
   }
 
   .comment-body p {
-    margin: 6px 0;
+    margin: 8px 0;
     color: #eee;
+    font-size: 15px;
+    line-height: 1.5;
   }
 
   .comment-footer {
@@ -109,6 +223,7 @@
     justify-content: space-between;
     color: #aaa;
     font-size: 13px;
+    margin-top: 8px;
   }
 
   .like-btn {
@@ -116,32 +231,54 @@
     border: none;
     color: #ff5555;
     cursor: pointer;
-    font-size: 15px;
-    padding: 3px 8px;
+    font-size: 20px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    transition: all 0.3s;
   }
 
-  /* Add Comment Form */
+  .like-btn:hover {
+    background: rgba(255,85,85,0.2);
+    transform: scale(1.15);
+  }
+
+  .like-count {
+    font-weight: bold;
+    margin-left: 4px;
+    font-size: 14px;
+  }
+
+  /* Форма комментария */
   #commentForm textarea {
     width: 100%;
-    padding: 12px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 10px;
+    padding: 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
     color: #fff;
-    margin-top: 15px;
-    resize: none;
+    margin-top: 20px;
+    resize: vertical;
+    min-height: 90px;
+    font-size: 15px;
   }
 
   #commentForm button {
     background: linear-gradient(90deg, #ff0044, #ff6600);
     color: #fff;
     border: none;
-    padding: 12px 22px;
-    border-radius: 10px;
+    padding: 14px 28px;
+    border-radius: 12px;
     cursor: pointer;
-    margin-top: 10px;
+    margin-top: 12px;
     width: 100%;
-    font-size: 16px;
+    font-size: 17px;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+
+  #commentForm button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255,68,0,0.5);
   }
 </style>
 
@@ -166,38 +303,54 @@
             allowfullscreen allow="autoplay; fullscreen">
     </iframe>
   {% else %}
-    <p class="no-player">Плеер пока не добавлен 😢</p>
+    <p style="text-align:center; color:#ff6600; font-size:18px;">Плеер пока не добавлен</p>
   {% endif %}
 
   <div class="description">
-    {{ anime.description }}
+    {{ anime.description|default:"Описание скоро появится..." }}
   </div>
 
-  <!-- ---------------- COMMENTS ---------------- -->
-
+  <!-- ==================== КОММЕНТАРИИ ==================== -->
   <h2 class="comments-title">Комментарии</h2>
 
   <div id="comments-container">
     {% for comment in anime.comments.all %}
     <div class="comment">
-      <img src="{{ comment.user.profile.avatar.url }}" class="comment-avatar">
+      <!-- КЛИКАБЕЛЬНЫЙ АВАТАР → ПЕРЕХОД НА ПРОФИЛЬ -->
+      <a href="{% url 'profile_detail' comment.user.username %}">
+        <img src="{% if comment.user.profile.avatar_preset %}
+                    {% static 'img/avatars/'|add:comment.user.profile.avatar_preset %}
+                  {% elif comment.user.profile.avatar and comment.user.profile.avatar.url %}
+                    {{ comment.user.profile.avatar.url }}
+                  {% else %}
+                    {% static 'img/avatars/default.png' %}
+                  {% endif %}"
+             alt="{{ comment.user.username }}"
+             class="comment-avatar">
+      </a>
 
       <div class="comment-body">
-        <b>{{ comment.user.username }}</b>
+        <!-- КЛИКАБЕЛЬНОЕ ИМЯ → ПЕРЕХОД НА ПРОФИЛЬ -->
+        <b>
+          <a href="{% url 'profile_detail' comment.user.username %}" class="username-link">
+            {{ comment.user.username }}
+          </a>
+        </b>
         <p>{{ comment.text }}</p>
 
         <div class="comment-footer">
           <span>{{ comment.created_at|date:"d.m.Y H:i" }}</span>
 
-          <button class="like-btn"
-                  data-id="{{ comment.id }}">
-            ❤️ <span class="like-count">{{ comment.likes_count }}</span>
+          <button class="like-btn" data-id="{{ comment.id }}">
+            <span class="like-count">{{ comment.likes_count }}</span>
           </button>
         </div>
       </div>
     </div>
     {% empty %}
-      <p>Пока нет комментариев.</p>
+      <p style="text-align:center; color:#aaa; font-style:italic; margin:30px 0;">
+        Пока нет комментариев. Будьте первым!
+      </p>
     {% endfor %}
   </div>
 
@@ -205,45 +358,50 @@
   <form id="commentForm">
     {% csrf_token %}
     <textarea id="commentText" name="text" rows="3" placeholder="Написать комментарий..."></textarea>
-    <button type="submit">Отправить</button>
+    <button type="submit">Отправить комментарий</button>
   </form>
   {% else %}
-    <p>Войдите, чтобы писать комментарии.</p>
+    <p style="text-align:center; margin-top:30px; color:#ff6600; font-size:16px;">
+      <a href="{% url 'login' %}" style="color:#ff6600; text-decoration:underline;">Войдите</a>, чтобы оставлять комментарии.
+    </p>
   {% endif %}
 
 </div>
 
-
 <script>
-  /* ---------- Серии ---------- */
+  // Переключение серий
   function setEpisode(num) {
     const player = document.getElementById('animePlayer');
-    const baseUrl = "{{ anime.video_url|cut:'?episode='|cut:'&episode=' }}";
-    player.src = baseUrl + "?episode=" + num;
+    const base = player.src.split('?')[0];
+    player.src = base + "?episode=" + num;
   }
 
-  /* ---------- Добавить комментарий ---------- */
+  // Добавление комментария
   const form = document.getElementById("commentForm");
-
   if (form) {
     form.addEventListener("submit", function(e) {
       e.preventDefault();
-
-      const text = document.getElementById("commentText").value;
+      const text = document.getElementById("commentText").value.trim();
+      if (!text) return;
 
       fetch("{% url 'add_comment' anime.id %}", {
         method: "POST",
-        headers: { "X-CSRFToken": "{{ csrf_token }}" },
-        body: new URLSearchParams({ text })
+        headers: {
+          "X-CSRFToken": "{{ csrf_token }}",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({ text: text })
       })
       .then(r => r.json())
       .then(data => {
-        if (data.success) location.reload();
+        if (data.success) {
+          location.reload();
+        }
       });
     });
   }
 
-  /* ---------- ЛАЙКИ ---------- */
+  // Лайки
   document.querySelectorAll(".like-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       fetch(`/comment/${btn.dataset.id}/like/`, {
@@ -252,7 +410,10 @@
       })
       .then(r => r.json())
       .then(data => {
-        btn.querySelector(".like-count").textContent = data.likes_count;
+        if (data.likes_count !== undefined) {
+          btn.querySelector(".like-count").textContent = data.likes_count;
+          btn.style.color = (data.status === "liked") ? "#ff3366" : "#ff5555";
+        }
       });
     });
   });

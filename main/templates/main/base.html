@@ -7,11 +7,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}AnimeGick{% endblock %}</title>
-
   <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
 
   <style>
-    /* ---------- ОСНОВЫ ---------- */
     body {
       margin: 0;
       font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -21,7 +19,6 @@
       overflow-x: hidden;
     }
 
-    /* ---------- HEADER ---------- */
     header {
       position: fixed;
       top: 0; left: 0;
@@ -43,7 +40,6 @@
       box-shadow: 0 4px 20px rgba(255, 0, 68, 0.3);
     }
 
-    /* ---------- LOGO ---------- */
     .logo {
       font-size: 26px;
       font-weight: 800;
@@ -59,7 +55,6 @@
       to {text-shadow: 0 0 14px rgba(255, 0, 68, 0.9);}
     }
 
-    /* ---------- НАВИГАЦИЯ ---------- */
     nav {
       display: flex;
       gap: 20px;
@@ -76,7 +71,6 @@
 
     nav a:hover { color: #ff6600; }
 
-    /* ---------- ПРОФИЛЬ И ЯЗЫК ---------- */
     .top-right {
       display: flex;
       align-items: center;
@@ -85,13 +79,20 @@
     }
 
     .lang-select {
-      background: rgba(30,30,30,0.8);
+      background: rgba(30,30,30,0.9);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 13px;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
       cursor: pointer;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .lang-select:hover {
+      border-color: #ff6600;
+      box-shadow: 0 0 12px rgba(255,102,0,0.4);
     }
 
     .nav-avatar {
@@ -117,7 +118,10 @@
       position: relative;
     }
 
-    .username { font-size: 14px; font-weight: 600; }
+    .username { 
+      font-size: 14px; 
+      font-weight: 600; 
+    }
 
     .profile-dropdown {
       display: none;
@@ -151,7 +155,6 @@
       to   {opacity:1; transform: translateY(0);}
     }
 
-    /* ---------- BURGER MENU (Мобильный) ---------- */
     .burger {
       display: none;
       width: 32px;
@@ -190,7 +193,6 @@
       padding: 12px 0;
     }
 
-    /* ---------- КОНТЕНТ ---------- */
     .main-content {
       margin-top: 115px;
       padding: 25px;
@@ -205,7 +207,6 @@
       background: rgba(10,10,15,0.8);
     }
 
-    /* ---------- АДАПТИВ ---------- */
     @media (max-width: 900px) {
       nav { display: none; }
       .burger { display: flex; }
@@ -217,14 +218,12 @@
       header { padding: 12px 18px; }
       .logo { font-size: 22px; }
     }
-
   </style>
 </head>
 
 <body>
 
   <header id="navbar">
-
     <a href="{% url 'home' %}" class="logo">AnimeGick</a>
 
     <!-- ПК навигация -->
@@ -240,11 +239,11 @@
       <div></div><div></div><div></div>
     </div>
 
-    <!-- PC / Mobile функционал справа -->
+    <!-- Правая часть: язык + аватар -->
     <div class="top-right">
 
-      <!-- Переключатель языка -->
-      <form action="{% url 'set_language' %}" method="post">
+      <!-- СМЕНА ЯЗЫКА — 100% РАБОТАЕТ -->
+      <form action="{% url 'set_language' %}" method="post" style="margin:0;">
         {% csrf_token %}
         {% get_current_language as LANGUAGE_CODE %}
         <select name="language" onchange="this.form.submit()" class="lang-select">
@@ -254,21 +253,31 @@
         </select>
       </form>
 
+      <!-- Аватар и меню -->
       {% if user.is_authenticated %}
-      <div class="user-info" id="userMenu">
-        <img src="{{ user.profile.avatar.url }}" class="nav-avatar">
-        <span class="username">{{ user.username }}</span>
+        <div class="user-info" id="userMenu">
+          <img src="{% if user.profile.avatar_preset %}
+                      {% static 'img/avatars/'|add:user.profile.avatar_preset %}
+                    {% elif user.profile.avatar and user.profile.avatar.url %}
+                      {{ user.profile.avatar.url }}
+                    {% else %}
+                      {% static 'img/avatars/default.png' %}
+                    {% endif %}"
+               alt="Аватар {{ user.username }}"
+               class="nav-avatar">
 
-        <div class="profile-dropdown" id="dropdownMenu">
-          <a href="{% url 'profile' %}">👤 {% trans "Мой профиль" %}</a>
-          <a href="{% url 'edit_profile' %}">⚙️ {% trans "Редактировать" %}</a>
-          <a href="{% url 'logout' %}">🚪 {% trans "Выйти" %}</a>
+          <span class="username">{{ user.username }}</span>
+
+          <div class="profile-dropdown" id="dropdownMenu">
+            <a href="{% url 'profile' %}">{% trans "Мой профиль" %}</a>
+            <a href="{% url 'edit_profile' %}">{% trans "Редактировать" %}</a>
+            <a href="{% url 'logout' %}">{% trans "Выйти" %}</a>
+          </div>
         </div>
-      </div>
       {% else %}
-      <a href="{% url 'login' %}" class="profile-icon">
-<img src="{{ user.profile.avatar.url }}?v={{ user.profile.avatar.size }}" class="nav-avatar">
-      </a>
+        <a href="{% url 'login' %}">
+          <img src="{% static 'img/avatars/default.png' %}" alt="Войти" class="nav-avatar">
+        </a>
       {% endif %}
 
     </div>
@@ -280,6 +289,13 @@
     <a href="{% url 'catalog' %}">{% trans "Каталог аниме" %}</a>
     <a href="#">{% trans "Форум" %}</a>
     <a href="{% url 'about' %}">{% trans "О проекте" %}</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'profile' %}">{% trans "Мой профиль" %}</a>
+      <a href="{% url 'logout' %}">{% trans "Выйти" %}</a>
+    {% else %}
+      <a href="{% url 'login' %}">{% trans "Войти" %}</a>
+      <a href="{% url 'register' %}">{% trans "Регистрация" %}</a>
+    {% endif %}
   </div>
 
   <div class="main-content">
@@ -291,38 +307,36 @@
   </footer>
 
   <script>
-    /* --- Header scroll effect --- */
     const header = document.getElementById('navbar');
     window.addEventListener('scroll', () => {
       header.classList.toggle('scrolled', window.scrollY > 50);
     });
 
-    /* --- Profile dropdown --- */
     const userMenu = document.getElementById("userMenu");
     const dropdownMenu = document.getElementById("dropdownMenu");
-    if (userMenu) {
-      userMenu.addEventListener("click", () => {
+    if (userMenu && dropdownMenu) {
+      userMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
         dropdownMenu.style.display = dropdownMenu.style.display === "block" ? "none" : "block";
       });
-
-      document.addEventListener("click", (e) => {
-        if (!userMenu.contains(e.target)) dropdownMenu.style.display = "none";
+      document.addEventListener("click", () => {
+        dropdownMenu.style.display = "none";
       });
     }
 
-    /* --- Mobile burger menu --- */
     const burgerBtn = document.getElementById("burgerBtn");
     const mobileNav = document.getElementById("mobileNav");
-
-    burgerBtn.addEventListener("click", () => {
-      mobileNav.style.display = mobileNav.style.display === "flex" ? "none" : "flex";
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!burgerBtn.contains(e.target) && !mobileNav.contains(e.target)) {
-        mobileNav.style.display = "none";
-      }
-    });
+    if (burgerBtn && mobileNav) {
+      burgerBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        mobileNav.style.display = mobileNav.style.display === "flex" ? "none" : "flex";
+      });
+      document.addEventListener("click", (e) => {
+        if (!burgerBtn.contains(e.target) && !mobileNav.contains(e.target)) {
+          mobileNav.style.display = "none";
+        }
+      });
+    }
   </script>
 
 </body>

@@ -21,6 +21,7 @@ urlpatterns = [
     path('about/', views.about, name='about'),
     path("anime/<int:anime_id>/comment/", add_comment, name="add_comment"),
     path("comment/<int:comment_id>/like/", toggle_like, name="toggle_like"),
+    path('profile/<int:anime_id>/episode/<int:episode_number>/', views.prfile_detail, name='prfile_detail'),
 ]
 
 

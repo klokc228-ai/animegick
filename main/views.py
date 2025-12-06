@@ -1,20 +1,17 @@
+# main/views.py
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from .models import Profile, Anime, Episode
+from .models import Profile, Anime, Episode, Comment, Like
 from .forms import UserUpdateForm, ProfileUpdateForm
 import os
-import shutil
-from django.conf import settings
-from pathlib import Path
-from .models import Comment, Like
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
 
-
+# === ЛАЙКИ И КОММЕНТАРИИ ===
 @login_required
 @require_POST
 def toggle_like(request, comment_id):
@@ -22,7 +19,6 @@ def toggle_like(request, comment_id):
     user = request.user
 
     like, created = Like.objects.get_or_create(comment=comment, user=user)
-
     if not created:
         like.delete()
         status = "unliked"
@@ -35,20 +31,20 @@ def toggle_like(request, comment_id):
     })
 
 
-
 @login_required
 @require_POST
 def add_comment(request, anime_id):
     anime = get_object_or_404(Anime, id=anime_id)
-    text = request.POST.get("text")
+    text = request.POST.get("text", "").strip()
 
-    if text.strip() == "":
+    if not text:
         return JsonResponse({"error": "Пустой комментарий"}, status=400)
 
     Comment.objects.create(anime=anime, user=request.user, text=text)
-
     return JsonResponse({"success": True})
 
+
+# === СТРАНИЦЫ ===
 def catalog(request):
     animes = Anime.objects.all()
     return render(request, 'main/catalog.html', {'animes': animes})
@@ -58,25 +54,24 @@ def anime_detail(request, pk):
     anime = get_object_or_404(Anime, pk=pk)
     return render(request, 'main/anime_detail.html', {'anime': anime})
 
+
 def about(request):
     return render(request, 'main/about.html')
-
-
 
 
 def home(request):
     return render(request, 'main/home.html')
 
 
+# === ПРОФИЛЬ ===
 @login_required
 def profile(request):
-    user = request.user 
-    Profile.objects.get_or_create(user=user)
-    return render(request, 'main/profile.html', {'user': user})
+    # Профиль уже гарантированно существует благодаря сигналам
+    return render(request, 'main/profile.html', {'user': request.user})
 
 
-
-def login_view(request):  
+# === АВТОРИЗАЦИЯ ===
+def login_view(request):
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
@@ -86,7 +81,6 @@ def login_view(request):
             return redirect('profile')
         else:
             messages.error(request, 'Неверное имя пользователя или пароль')
-            return redirect('login')
     return render(request, 'main/login.html')
 
 
@@ -104,12 +98,11 @@ def register_view(request):
             messages.error(request, 'Это имя уже занято')
             return redirect('register')
 
+        # Создаём пользователя — профиль создастся автоматически через сигналы!
         user = User.objects.create_user(username=username, password=password1)
-        user.save()
+        # НИКАКИХ Profile.objects.create / get_or_create ЗДЕСЬ НЕ НУЖНО!
 
-        Profile.objects.get_or_create(user=user)
-
-        messages.success(request, 'Аккаунт создан! Теперь войдите в систему.')
+        messages.success(request, 'Аккаунт успешно создан! Войдите в систему.')
         return redirect('login')
 
     return render(request, 'main/register.html')
@@ -120,10 +113,10 @@ def logout_view(request):
     return redirect('home')
 
 
-
+# === РЕДАКТИРОВАНИЕ ПРОФИЛЯ (с аватарами из галереи и загрузкой) ===
 @login_required
 def edit_profile(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile = request.user.profile  # уже существует благодаря сигналам
 
     if request.method == 'POST':
         user_form = UserUpdateForm(request.POST, instance=request.user)
@@ -131,33 +124,25 @@ def edit_profile(request):
 
         if user_form.is_valid() and profile_form.is_valid():
             user_form.save()
+            profile_form.save()  # сохраняет bio и загруженный аватар (если был)
 
-            avatar_choice = request.POST.get('avatar_choice')
+            avatar_choice = request.POST.get('avatar_choice', '').strip()
 
             if avatar_choice:
-                src = Path(settings.BASE_DIR, 'main', 'static', 'img', 'avatars', avatar_choice)
+                # Выбран аватар из галереи
+                if profile.avatar and profile.avatar.name != 'avatars/default.png':
+                    if os.path.isfile(profile.avatar.path):
+                        os.remove(profile.avatar.path)
+                    profile.avatar = None
 
-                if src.exists():
+                profile.avatar_preset = avatar_choice
+            else:
+                # Если загрузили свой аватар — сбрасываем пресет
+                if 'avatar' in request.FILES:
+                    profile.avatar_preset = None
 
-                    # Удаление старого аватара
-                    if profile.avatar and profile.avatar.name != 'avatars/default.png':
-                        old_path = Path(settings.MEDIA_ROOT) / profile.avatar.name
-                        if old_path.exists():
-                            old_path.unlink()
-
-                    dest_rel = f'avatars/{avatar_choice}'
-                    dest = Path(settings.MEDIA_ROOT) / dest_rel
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-
-                    shutil.copy(src, dest)
-
-                    # Обновляем имя файла
-                    profile.avatar.name = dest_rel
-
-            # Сохранение профиля
             profile.save()
-
-            messages.success(request, 'Профиль обновлён!')
+            messages.success(request, 'Профиль успешно обновлён!')
             return redirect('profile')
 
     else:
@@ -170,8 +155,14 @@ def edit_profile(request):
     })
 
 
-
+# === ПРОСМОТР ЧУЖОГО ПРОФИЛЯ ===
 def profile_detail(request, username):
     user_obj = get_object_or_404(User, username=username)
-    Profile.objects.get_or_create(user=user_obj)  
+    # Профиль гарантированно существует
     return render(request, 'main/profile_detail.html', {'user': user_obj})
+
+
+def prfile_detail(request, anime_id, episode_number):
+    anime = get_object_or_404(Anime, id=anime_id)
+    episode = get_object_or_404(Episode, anime=anime, number=episode_number)
+    return render(request, 'main/profile_detail.html', {'anime': anime, 'episode': episode})
